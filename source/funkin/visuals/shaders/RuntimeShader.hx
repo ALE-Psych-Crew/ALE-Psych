@@ -8,13 +8,17 @@ import lime.graphics.opengl.GLShader;
 @:access(openfl.display3D.Context3D)
 class RuntimeShader extends FlxRuntimeShader
 {
+	var errorCallback:Dynamic -> Dynamic;
+
     public var shaderName:String = '';
 
-    public function new(?shaderName:String, ?forced:Bool = false)
+    public function new(?shaderName:String, ?forced:Bool = false, ?errorCallback:Dynamic -> Dynamic)
     {
         this.shaderName = shaderName;
 		
 		final allowed:Bool = ClientPrefs.data.shaders || forced;
+
+		this.errorCallback = errorCallback;
         
         super(Paths.exists('shaders/' + shaderName + '.frag') && allowed ? Paths.getContent('shaders/' + shaderName + '.frag') : null, Paths.exists('shaders/' + shaderName + '.vert') && allowed ? Paths.getContent('shaders/' + shaderName + '.vert') : null);
     }
@@ -39,7 +43,10 @@ class RuntimeShader extends FlxRuntimeShader
 		{
 			return super.__createGLProgram(vertexSource, fragmentSource);
 		} catch (error) {
-			debugTrace('Compiling Shader "' + shaderName + '":\n' + error, ERROR);
+			final res = errorCallback == null ? null : errorCallback(error);
+
+			if (res != CoolVars.Function_Stop)
+				debugTrace('Compiling Shader "' + shaderName + '":\n' + error, ERROR);
 
 			return null;
 		}
