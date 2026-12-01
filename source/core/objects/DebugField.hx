@@ -7,7 +7,8 @@ import openfl.text.TextFormat;
 /**
  * This corresponds to each of the text boxes found in the `DebugTray`
  */
-class DebugField extends GameObject {
+class DebugField extends GameObject
+{
 	/**
 	 * Displayed text
 	 */
@@ -23,7 +24,8 @@ class DebugField extends GameObject {
 	 * 
 	 * @param textFunction Function that determines the text to be displayed
 	 */
-	public function new(?textFunction:Void->String) {
+	public function new(?textFunction:Void->String)
+	{
 		super();
 
 		this.textFunction = textFunction ?? () -> '';
@@ -57,7 +59,8 @@ class DebugField extends GameObject {
 	public var showBG(default, set):Bool;
 
 	@:dox(hide)
-	function set_showBG(value:Bool):Bool {
+	function set_showBG(value:Bool):Bool
+	{
 		showBG = value;
 
 		if (!showBG)
@@ -68,7 +71,8 @@ class DebugField extends GameObject {
 		return showBG;
 	}
 
-	override function update(elapsed:Float) {
+	override function update(elapsed:Float)
+	{
 		super.update(elapsed);
 
 		updateField();
@@ -79,14 +83,17 @@ class DebugField extends GameObject {
 	 * 
 	 * @param drawBG Determines whether or not the box background should be displayed
 	 */
-	function updateField(?drawBG:Bool = false) {
+	function updateField(?drawBG:Bool = false)
+	{
 		label.text = textFunction();
 
-		if (label.width != currentWidth || label.height != currentHeight || drawBG) {
+		if (label.width != currentWidth || label.height != currentHeight || drawBG)
+		{
 			currentWidth = label.width;
 			currentHeight = label.height;
 
-			if (showBG) {
+			if (showBG)
+			{
 				graphics.clear();
 				graphics.lineStyle(2, FlxColor.WHITE, 0.5);
 				graphics.beginFill(FlxColor.BLACK, 0.5);

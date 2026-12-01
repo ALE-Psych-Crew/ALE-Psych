@@ -141,7 +141,7 @@ class DebugTray extends GameObject
             });
         }
 
-        setMode();
+        setMode(CoolVars.data.developerMode ? 0 : 2);
     }
 
     /**
@@ -156,7 +156,7 @@ class DebugTray extends GameObject
      * 1. Show all fields with their backgrounds
      * 2. Hide all fields
      */
-    var currentMode:Int = -1;
+    var currentMode:Int;
 
     /**
      * Set the current mode by making the necessary adjustments
