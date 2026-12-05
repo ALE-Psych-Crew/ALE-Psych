@@ -36,6 +36,8 @@ class HScriptConfig
 
         Config.VARIABLES.set('window', openfl.Lib.application.window);
 
+        Config.SCRIPT_TRACE = (name, line, texts) -> debugTrace(texts.join(', '), {fileName: name, lineNumber: line, methodName: '', className: ''});
+
         Config.ERROR_HANDLER = (name, error) -> debugTrace(name + ': ' + error?.toString() ?? error, ERROR, null, null, null);
 
         Config.SCRIPT_PATH = '';
