@@ -71,6 +71,8 @@ class ImportsMacro
             'flixel.addons.util',
             'flixel.addons.editors.ogmo',
 
+            'utils',
+
             'com.yagp',
 
             'foxlite',

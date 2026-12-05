@@ -26,6 +26,7 @@ import funkin.config.Save;
 import utils.cool.ColorUtil;
 import utils.cool.AppUtil;
 import utils.Formatter;
+import utils.Tween;
 
 import scripting.haxe.HScriptConfig;
 
@@ -312,6 +313,8 @@ class Main extends Sprite
 
 		Config.reset();
 		Config.FONT = Paths.font('montserrat.ttf');
+
+		Tween.init();
 
 		if (CoolVars.meta.debugPrint && CoolVars.meta.developerMode)
 			PluginsHandler.add(debugPrintPlugin = new DebugPrintPlugin());

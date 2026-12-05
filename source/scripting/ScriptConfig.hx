@@ -33,6 +33,7 @@ class ScriptConfig
         utils.CoolUtil,
         utils.CoolVars,
         utils.Defines,
+        utils.Tween,
         utils.Json,
 
         core.audio.Conductor,
