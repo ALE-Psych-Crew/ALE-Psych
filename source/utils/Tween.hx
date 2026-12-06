@@ -34,6 +34,24 @@ class Tween
             _set(obj, prop, Reflect.field(props, prop));
     }
 
+    public static function check(obj:Dynamic, prop:String):Bool
+    {
+        final tween = tweens[obj]?.get(prop);
+
+        return tween != null && !tween.finished;
+    }
+
+    public static function cancelOf(obj:Dynamic)
+    {
+        final map = tweens[obj];
+
+        if (map == null)
+            return;
+
+        for (tween in map)
+            tween?.cancel();
+    }
+
     static function _tween(obj:Dynamic, prop:String, value:Dynamic, duration:Float, config:TweenOptions)
         switch (Type.typeof(value))
         {
