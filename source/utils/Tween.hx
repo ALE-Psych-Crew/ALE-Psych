@@ -1,6 +1,8 @@
 package utils;
 
 import flixel.tweens.FlxTween.TweenOptions;
+import flixel.tweens.FlxEase.EaseFunction;
+import flixel.util.typeLimit.OneOfTwo;
 
 import Type.ValueType;
 
@@ -11,13 +13,13 @@ class Tween
     public static function init()
         tweens = new Map<Dynamic, Map<String, FlxTween>>();
 
-    public static function tween(obj:Dynamic, ?props:Dynamic, ?duration:Float, ?config:TweenOptions)
+    public static function tween(obj:Dynamic, ?props:Dynamic, ?duration:Float, ?config:OneOfTwo<EaseFunction, TweenOptions>)
     {
-        if (obj == null || props == null || Type.typeof(props) != ValueType.TObject)
+        if (obj == null || props == null || Type.typeof(props) != TObject)
             return;
 
         for (prop in Reflect.fields(props))
-            _tween(obj, prop, Reflect.field(props, prop), duration, config);
+            _tween(obj, prop, Reflect.field(props, prop), duration, Type.typeof(config) == TFunction ? {ease: config} : config);
     }
 
     public static function cancel(obj:Dynamic, prop:String)
@@ -25,7 +27,7 @@ class Tween
 
     public static function set(obj:Dynamic, props:Dynamic)
     {
-        if (obj == null || props == null || Type.typeof(props) != ValueType.TObject)
+        if (obj == null || props == null || Type.typeof(props) != TObject)
             return;
 
         for (prop in Reflect.fields(props))
@@ -35,14 +37,14 @@ class Tween
     static function _tween(obj:Dynamic, prop:String, value:Dynamic, duration:Float, config:TweenOptions)
         switch (Type.typeof(value))
         {
-            case ValueType.TFloat, ValueType.TInt:
+            case TFloat, TInt:
                 final mainMap = tweens[obj] ??= new Map<String, FlxTween>();
 
                 mainMap[prop]?.cancel();
 
                 mainMap[prop] = FlxTween.num(Reflect.getProperty(obj, prop), value, duration, config, val -> Reflect.setProperty(obj, prop, val));
                 
-            case ValueType.TObject:
+            case TObject:
                 for (rProp in Reflect.fields(value))
                     _tween(Reflect.field(obj, prop), rProp, Reflect.field(value, rProp), duration, config);
 
@@ -52,12 +54,12 @@ class Tween
     static function _set(obj:Dynamic, prop:String, value:Dynamic)
         switch (Type.typeof(value))
         {
-            case ValueType.TFloat, ValueType.TInt:
+            case TFloat, TInt:
                 cancel(obj, prop);
 
                 Reflect.setProperty(obj, prop, value);
 
-            case ValueType.TObject:
+            case TObject:
                 for (rProp in Reflect.fields(value))
                     _set(Reflect.field(obj, prop), rProp, Reflect.field(value, rProp));
 
