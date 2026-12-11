@@ -14,7 +14,7 @@ final play:PlayState = PlayState.instance;
 
 final music:Sound = new Sound().loadEmbedded(Paths.music(play.hudRoute + '/pause', true), true);
 music.play();
-music.fadeIn(5, 0, 0.9);
+music.fadeIn(5, 0, 0.75);
 
 FlxG.sound.list.add(music);
 
