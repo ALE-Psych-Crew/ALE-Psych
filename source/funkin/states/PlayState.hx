@@ -1598,7 +1598,7 @@ class PlayState extends ScriptedState
     {
         if (scriptsManager.callback(ON, 'SongStart'))
         {
-            Conductor.play(soundsCache.get('::MUSIC'), chart.bpm, chart.stepsPerBeat, chart.beatsPerSection, false, 0.85);
+            Conductor.play(soundsCache.get('::MUSIC'), chart.bpm, chart.stepsPerBeat, chart.beatsPerSection, false, 0.975);
 
             Conductor.music.time = startTime;
 

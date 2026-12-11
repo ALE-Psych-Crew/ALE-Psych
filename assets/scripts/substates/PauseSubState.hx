@@ -14,14 +14,13 @@ final play:PlayState = PlayState.instance;
 
 final music:Sound = new Sound().loadEmbedded(Paths.music(play.hudRoute + '/pause', true), true);
 music.play();
-music.fadeIn(5, 0, 0.5);
+music.fadeIn(5, 0, 0.9);
 
 FlxG.sound.list.add(music);
 
 final config:JsonPause = Paths.json('data/menus/pause');
 
 var options:FlxTypedGroup<Alphabet>;
-
 
 function postCreate()
 {
