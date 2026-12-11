@@ -279,6 +279,9 @@ class Main extends Sprite
 		FlxG.mouse.visible = true;
 		FlxG.mouse.useSystemCursor = true;
 
+		FlxG.sound.applySoundCurve = vol -> vol <= 0 ? 0 : Math.pow(10, -3 * (1 - vol));
+		FlxG.sound.reverseSoundCurve = vol -> vol <= 0 ? 0 : Math.max(0, 1 + Math.log(vol) / (3 * Math.log(10)));
+
 		FoxLoaderUtil.PathsClass = { getPath: p -> p };
 
 		Defines.init();

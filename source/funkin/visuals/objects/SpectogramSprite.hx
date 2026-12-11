@@ -15,26 +15,20 @@ using Lambda;
 class SpectogramSprite extends FlxSpriteGroup
 {
   var sampleRate:Int;
-
   var lengthOfShit:Int = 500;
 
   public var visType:VisualizerType = UPDATED;
-
   public var col:Int = FlxColor.WHITE;
-  public var size:Float = FlxG.height;
-
-  public var orientation:Orientation;
-
+  public var daHeight:Float = FlxG.height;
   public var vis:Analyzer;
 
-  public function new(daSound:FlxSound, ?size:Float, ?col:FlxColor = FlxColor.WHITE, ?orientation:Orientation, ?amnt:Int = 500)
+  public function new(daSound:FlxSound, ?col:FlxColor = FlxColor.WHITE, ?height:Float = 720, ?amnt:Int = 500)
   {
     super();
 
     vis = new Analyzer(daSound);
     this.col = col;
-    this.size = size ?? FlxG.width;
-    this.orientation = orientation ?? HORIZONTAL;
+    this.daHeight = height;
     lengthOfShit = amnt;
 
     regenLineShit();
@@ -44,12 +38,7 @@ class SpectogramSprite extends FlxSpriteGroup
   {
     for (i in 0...lengthOfShit)
     {
-      final position = {
-        x: i / lengthOfShit * size,
-        y: 100
-      }
-
-      var lineShit:FlxSprite = new FlxSprite(orientation == HORIZONTAL ? position.x : position.y, orientation == HORIZONTAL ? position.y : position.x).makeGraphic(1, 1, col);
+      var lineShit:FlxSprite = new FlxSprite(100, i / lengthOfShit * daHeight).makeGraphic(1, 1, col);
       lineShit.active = false;
       lineShit.ID = i;
       add(lineShit);
@@ -110,13 +99,8 @@ class SpectogramSprite extends FlxSpriteGroup
         group.members[i].x = prevLine.x;
         group.members[i].y = prevLine.y;
 
-        final position = {
-          x: (i / group.members.length * size) + y,
-          y: (curAud.balanced * swagheight / 2 + swagheight / 2) + x
-        };
-
-        prevLine.x = orientation == HORIZONTAL ? position.x : position.y;
-        prevLine.y = orientation == HORIZONTAL ? position.y : position.x;
+        prevLine.x = (curAud.balanced * swagheight / 2 + swagheight / 2) + x;
+        prevLine.y = (i / group.members.length * daHeight) + y;
 
         var line = FlxPoint.get(prevLine.x - group.members[i].x, prevLine.y - group.members[i].y);
 
@@ -124,7 +108,7 @@ class SpectogramSprite extends FlxSpriteGroup
         group.members[i].angle = line.degrees;
       }
 
-      wavOptimiz = 1;
+      wavOptimiz = 1; // hard set wavOptimiz to 1 so its a pure thing
     }
   }
 
@@ -169,7 +153,7 @@ class SpectogramSprite extends FlxSpriteGroup
 
         if (vis.snd.playing) remappedShit = Std.int(FlxMath.remapToRange(vis.snd.time, 0, vis.snd.length, 0, numSamples));
         else
-          remappedShit = Std.int(FlxMath.remapToRange(Conductor.songPosition, 0, vis.snd.length, 0, numSamples));
+          remappedShit = Std.int(FlxMath.remapToRange(Conductor.time, 0, vis.snd.length, 0, numSamples));
 
         var fftSamples:Array<Float> = [];
         var i = remappedShit;
@@ -205,19 +189,13 @@ class SpectogramSprite extends FlxSpriteGroup
 
           var freqPower:Float = 0;
 
-          for (pow in 0...freqShit.length)
-            freqPower += freqShit[pow][remappedFreq];
+          for (pow in 0...freqShit.length) freqPower += freqShit[pow][remappedFreq];
 
           freqPower /= freqShit.length;
           var freqIDK:Float = FlxMath.remapToRange(freqPower, 0, 0.000005, 0, 50);
 
-          final position = {
-            x: (i / group.members.length * size) + y,
-            y: (freqIDK * swagheight / 2 + swagheight / 2) + x
-          }
-
-          prevLine.x = orientation == HORIZONTAL ? position.x : position.y;
-          prevLine.y = orientation == HORIZONTAL ? position.y : position.x;
+          prevLine.x = (freqIDK * swagheight / 2 + swagheight / 2) + x;
+          prevLine.y = (i / group.members.length * daHeight) + y;
 
           var line = FlxPoint.get(prevLine.x - group.members[i].x, prevLine.y - group.members[i].y);
 
@@ -242,15 +220,15 @@ class SpectogramSprite extends FlxSpriteGroup
         if (vis.snd.playing) remappedShit = Std.int(FlxMath.remapToRange(vis.snd.time, 0, vis.snd.length, 0, numSamples));
         else
         {
-          if (curTime == Conductor.songPosition)
+          if (curTime == Conductor.time)
           {
             wavOptimiz = 3;
             return; // already did shit, so finishes function early
           }
 
-          curTime = Conductor.songPosition;
+          curTime = Conductor.time;
 
-          remappedShit = Std.int(FlxMath.remapToRange(Conductor.songPosition, 0, vis.snd.length, 0, numSamples));
+          remappedShit = Std.int(FlxMath.remapToRange(Conductor.time, 0, vis.snd.length, 0, numSamples));
         }
 
         wavOptimiz = 8;
@@ -270,14 +248,8 @@ class SpectogramSprite extends FlxSpriteGroup
 
           group.members[Std.int(remappedSample)].x = prevLine.x;
           group.members[Std.int(remappedSample)].y = prevLine.y;
-
-          final position = {
-            x: (Std.int(remappedSample) / lengthOfShit * size) + y,
-            y: (curAud.balanced * swagheight / 2 + swagheight / 2) + x
-          };
-
-          prevLine.x = orientation == HORIZONTAL ? position.x : position.y;
-          prevLine.y = orientation == HORIZONTAL ? position.y : position.x;
+          prevLine.x = (curAud.balanced * swagheight / 2 + swagheight / 2) + x;
+          prevLine.y = (Std.int(remappedSample) / lengthOfShit * daHeight) + y;
 
           var line = FlxPoint.get(prevLine.x - group.members[Std.int(remappedSample)].x, prevLine.y - group.members[Std.int(remappedSample)].y);
 
