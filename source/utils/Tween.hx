@@ -18,6 +18,8 @@ class Tween
         if (obj == null || props == null || Type.typeof(props) != TObject)
             return;
 
+        duration ??= Conductor.secCrochet;
+
         for (prop in Reflect.fields(props))
             _tween(obj, prop, Reflect.field(props, prop), duration, Type.typeof(config) == TFunction ? {ease: config} : config);
     }

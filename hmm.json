@@ -3,14 +3,12 @@
 		{
 			"name": "ale-foxlite-wrapper",
 			"type": "git",
-			"dir": null,
 			"ref": "89950e539a5cc6a09223a8ee7832b8c59faa621b",
 			"url": "https://github.com/ALE-Foundation/ALE-Foxlite-Wrapper"
 		},
 		{
 			"name": "ale-hscript",
 			"type": "git",
-			"dir": null,
 			"url": "https://github.com/ALE-Foundation/ALE-HScript"
 		},
 		{
@@ -41,14 +39,12 @@
 		{
 			"name": "flixel-animate",
 			"type": "git",
-			"dir": null,
 			"ref": "dcaa33ca8845f23d7c4c441025cecaacc91b0eff",
 			"url": "https://github.com/MaybeMaru/flixel-animate"
 		},
 		{
 			"name": "flxsoundfilters",
 			"type": "git",
-			"dir": null,
 			"ref": "a89bb537684111a6ff85737981f4b2d8ef4b4f68",
 			"url": "https://github.com/TheZoroForce240/FlxSoundFilters"
 		},
@@ -90,7 +86,6 @@
 		{
 			"name": "foxlite",
 			"type": "git",
-			"dir": null,
 			"ref": "46183555a9a1fb515b20d1ffe344e2404b79650d",
 			"url": "https://github.com/dwdvIl/foxlite/"
 		},
@@ -107,7 +102,6 @@
 		{
 			"name": "sl-windows-api",
 			"type": "git",
-			"dir": null,
 			"ref": "cfcb7ac767709f58c9b780e3197a513ac5a2ca53",
 			"url": "https://github.com/Slushi-Github/SL-Windows-API"
 		},
