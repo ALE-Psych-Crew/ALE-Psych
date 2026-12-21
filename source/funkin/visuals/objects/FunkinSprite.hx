@@ -288,4 +288,11 @@ class FunkinSprite extends FlxAnimate
         colorTransform.blueOffset = color.blue;
         colorTransform.alphaOffset = color.alpha;
     }
+
+    override function destroy()
+    {
+        FlxTween.cancelTweensOf(this);
+
+        super.destroy();
+    }
 }

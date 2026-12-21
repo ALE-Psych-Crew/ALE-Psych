@@ -149,6 +149,23 @@ class Paths
     {
         Assets.registerLibrary('default', new RootsLibrary([for (root in [mod == null ? null : mods + '/' + mod, content, assets]) if (root != null) root]));
 
+        function times(...args:String):Null<Float>
+        {
+            var res:Float = 0;
+
+            for (arg in args)
+            {
+                final time:Null<Float> = time(arg, false);
+
+                if (time == null)
+                    return null;
+
+                res += time;
+            }
+
+            return res;
+        }
+
         config = [
             FileType.CONTENT => {
                 get: (id, _, _, _) -> Assets.getText(id)
@@ -180,6 +197,10 @@ class Paths
                     graphic.destroyOnNoUse = false;
 
                     return graphic;
+                },
+                clear: (id, _) -> {
+                    @:privateAccess
+                    FlxG.bitmap._cache.remove(id);
                 }
             },
             FileType.GIF => {
@@ -210,11 +231,6 @@ class Paths
 
                     switch (cast(arg, AtlasType))
                     {
-                        case AtlasType.SPARROW:
-                            data = getContent(pathPrefix + '.xml', permanent, missingPrint);
-
-                            method = (graphic, data) -> FlxAtlasFrames.fromSparrow(graphic, data);
-
                         case AtlasType.PACKER:
                             data = getContent(pathPrefix + '.txt', permanent, missingPrint);
 
@@ -226,9 +242,31 @@ class Paths
                             method = (graphic, data) -> FlxAtlasFrames.fromTexturePackerJson(graphic, data);
 
                         default:
+                            data = getContent(pathPrefix + '.xml', permanent, missingPrint);
+
+                            method = (graphic, data) -> FlxAtlasFrames.fromSparrow(graphic, data);
+
                     }
 
                     return data == null ? null : method(graphic, data);
+                },
+                time: (id, arg) -> {
+                    final pathPrefix:String = config[FileType.IMAGE].prefix + id;
+
+                    return times(pathPrefix + config[FileType.IMAGE].suffix, pathPrefix + switch (cast(arg, AtlasType))
+                    {
+                        case AtlasType.PACKER:
+                            '.txt';
+
+                        case AtlasType.ASEPRITE:
+                            '.json';
+
+                        case AtlasType.ANIMATE:
+                            '';
+
+                        default:
+                            '.xml';
+                    });
                 },
                 checkExistence: false
             },
@@ -238,10 +276,13 @@ class Paths
                     {
                         case AtlasType.SPARROW:
                             getSparrowAtlas;
+
                         case AtlasType.PACKER:
                             getPackerAtlas;
+
                         case AtlasType.ASEPRITE:
                             getAsepriteAtlas;
+
                         default:
                             getAtlas;
                     };
@@ -268,6 +309,42 @@ class Paths
 
                     return parentFrames;
                 },
+                time: (ids, arg) -> {
+                    final exts:Array<String> = switch (arg)
+                    {
+                        case AtlasType.SPARROW:
+                            ['.xml'];
+
+                        case AtlasType.PACKER:
+                            ['.txt'];
+
+                        case AtlasType.ASEPRITE:
+                            ['.json'];
+
+                        case AtlasType.ANIMATE:
+                            [''];
+
+                        default:
+                            ['.xml', '.txt', '.json', ''];
+                    }
+
+                    var res:Float = 0;
+
+                    for (id in ids.split(SEPARATOR))
+                        for (ext in exts)
+                        {
+                            final t:Null<Float> = time(config[FileType.IMAGE].prefix + '/' + id + ext, false);
+
+                            if (t != null)
+                            {
+                                res += t;
+
+                                break;
+                            }
+                        }
+
+                    return res;
+                },
                 checkExistence: false
             },
             FileType.JSON => {
@@ -278,7 +355,7 @@ class Paths
                     Json.parse(getContent(id, permanent, missingPrint));
                 },
                 forceCleaning: true,
-                clearMethod: (id, _) -> HotReloading.remove(id)
+                clear: (id, _) -> HotReloading.remove(id)
             }
         ];
     }
@@ -300,18 +377,13 @@ class Paths
                 {
                     var result:Dynamic = obj.cache[id];
 
-                    if (obj.clearMethod != null)
-                        obj.clearMethod(id, result.content);
+                    if (obj.clear != null)
+                        obj.clear(id, result.content);
 
                     if (!result.permanent || permanent)
                     {
                         if (result.content is IFlxDestroyable)
-                        {
-                            @:privateAccess
-                            FlxG.bitmap._cache.remove(id);
-
                             FlxDestroyUtil.destroy(result.content);
-                        }
 
                         obj.cache.remove(id);
                     }
@@ -608,10 +680,24 @@ class Paths
 
         final path:String = data.prefix + file + data.suffix;
 
-        if (data.cache.exists(path))
-            return data.cache[path].content;
+        final time:Null<Float> = data.time == null ? time(path, false) : data.time(path, arg);
 
-        if (!exists(path) && data.checkExistence)
+        if (data.cache.exists(path))
+        {
+            final cached = data.cache[path];
+
+            if (cached.time == time || (!data.checkExistence && data.time == null))
+                return cached.content;
+
+            if (data.clear != null)
+                data.clear(path, cached.content);
+
+            data.cache.remove(path);
+
+            permanent = permanent || cached.permanent;
+        }
+
+        if (time == null && data.checkExistence)
         {
             if (missingPrint)
                 debugTrace(path, 'missing_file');
@@ -622,7 +708,7 @@ class Paths
         final result:Dynamic = data.get(path, arg, permanent, missingPrint);
 
         if (cache && result != null)
-            data.cache[path] = {content: result, permanent: permanent};
+            data.cache[path] = {content: result, permanent: permanent, time: time};
 
         return result;
     }
@@ -709,4 +795,7 @@ class Paths
 
         return null;
     }
+
+    public static function time(path:String, ?missingPrint:Bool):Null<Float>
+        return stat(path, missingPrint)?.mtime?.getTime();
 }

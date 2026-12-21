@@ -54,4 +54,11 @@ class Camera extends FlxCamera
 
 	public function setShaders(shaders:Array<FlxRuntimeShader>):Void
         this.shaders = shaders;
+
+    override function destroy()
+    {
+        FlxTween.cancelTweensOf(this);
+
+        super.destroy();
+    }
 }
