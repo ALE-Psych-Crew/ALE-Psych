@@ -9,9 +9,13 @@ class OverridesMacro
     public static function init()
         for (cls in [
             'utils.CoolVars',
+
+            'flixel.FlxSprite',
             'flixel.FlxBasic',
             'flixel.FlxState',
-            'flixel.FlxSprite',
+            'flixel.tweens.misc.VarTween',
+            'flixel.tweens.Tween',
+            
             'funkin.vis.audioclip.frontends.LimeAudioClip'
         ])
             Compiler.addGlobalMetadata(cls, '@:build(core.macros.OverridesMacro.build())', true);
@@ -23,6 +27,23 @@ class OverridesMacro
         final cls = Context.getLocalClass().get();
         
         final fullName = cls.pack.join('.') + '.' + cls.name;
+
+        function overrideStd()
+            for (type => expr in [
+                'Reflect' => macro ale.hscript.std.Reflect,
+                'Type' => macro ale.hscript.std.Type,
+                'Std' => macro ale.hscript.std.Std
+            ])
+                fields.push({
+                    name: type,
+                    access: [AStatic],
+                    meta: [{
+                        pos: Context.currentPos(),
+                        name: ':unreflective'
+                    }],
+                    kind: FVar(null, expr),
+                    pos: Context.currentPos()
+                });
 
         switch (fullName)
         {
@@ -148,6 +169,9 @@ class OverridesMacro
                             });
                     }
                 }
+
+            case 'flixel.tweens.Tween', 'flixel.tweens.misc.VarTween':
+                overrideStd();
         }
 
         return fields;

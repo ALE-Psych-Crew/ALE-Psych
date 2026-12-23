@@ -57,5 +57,9 @@ import funkin.substates.CustomSubState;
 import funkin.config.ClientPrefs;
 import funkin.config.Save;
 
+import ale.hscript.std.Reflect;
+import ale.hscript.std.Type;
+import ale.hscript.std.Std;
+
 using StringTools;
 #end
